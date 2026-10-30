@@ -1,5 +1,6 @@
 import type { PrefectureId } from '../../prefecture/index.js';
-import type { ShuHireiBlockId } from './hirei-block.js';
+import type { ShuHireiBlockId1994 } from './hirei-block/1994-03-04.js';
+import type { ShuHireiBlockId2027 } from './hirei-block/2027.js';
 import { shuHireiBlockSeatCounts1994 } from './hirei-seats/1994-03-04.js';
 import { shuHireiBlockSeatCounts2000 } from './hirei-seats/2000-02-09.js';
 import { shuHireiBlockSeatCounts2002 } from './hirei-seats/2002-08-31.js';
@@ -15,7 +16,9 @@ export interface ShuElection {
     number: number;
     voteDate: string;
     districtCounts: { [key in PrefectureId]: number };
-    hireiSeatCounts: { [key in ShuHireiBlockId]: number };
+    hireiSeatCounts:
+        | { [key in ShuHireiBlockId1994]: number }
+        | { [key in ShuHireiBlockId2027]: number };
 }
 
 export const shuElections: readonly ShuElection[] = [

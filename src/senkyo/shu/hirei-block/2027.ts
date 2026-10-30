@@ -1,6 +1,6 @@
-import type { PrefectureId } from '../../prefecture/index.js';
+import type { PrefectureId } from '../../../prefecture/index.js';
 
-export const shuHireiBlockIds = [
+export const shuHireiBlockIds2027 = [
     'hokkaido',
     'tohoku',
     'kitakanto',
@@ -9,14 +9,13 @@ export const shuHireiBlockIds = [
     'hokurikushinetsu',
     'tokai',
     'kinki',
-    'chugoku',
-    'shikoku',
+    'chugokushikoku',
     'kyushu',
 ] as const;
 
-export type ShuHireiBlockId = (typeof shuHireiBlockIds)[number];
+export type ShuHireiBlockId2027 = (typeof shuHireiBlockIds2027)[number];
 
-export type ShuHireiBlockName =
+export type ShuHireiBlockName2027 =
     | '北海道'
     | '東北'
     | '北関東'
@@ -25,18 +24,17 @@ export type ShuHireiBlockName =
     | '北陸信越'
     | '東海'
     | '近畿'
-    | '中国'
-    | '四国'
+    | '中国四国'
     | '九州';
 
-export interface ShuHireiBlock {
-    id: ShuHireiBlockId;
-    name: ShuHireiBlockName;
+export interface ShuHireiBlock2027 {
+    id: ShuHireiBlockId2027;
+    name: ShuHireiBlockName2027;
     prefectures: readonly PrefectureId[];
 }
 
 // 公職選挙法 別表2 に拠る。
-export const shuHireiBlocks: readonly ShuHireiBlock[] = [
+export const shuHireiBlocks2027: readonly ShuHireiBlock2027[] = [
     { id: 'hokkaido', name: '北海道', prefectures: ['hokkaido'] },
     {
         id: 'tohoku',
@@ -77,20 +75,19 @@ export const shuHireiBlocks: readonly ShuHireiBlock[] = [
         prefectures: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama'],
     },
     {
-        id: 'chugoku',
-        name: '中国',
+        id: 'chugokushikoku',
+        name: '中国四国',
         prefectures: [
             'tottori',
             'shimane',
             'okayama',
             'hiroshima',
             'yamaguchi',
+            'tokushima',
+            'kagawa',
+            'ehime',
+            'kochi',
         ],
-    },
-    {
-        id: 'shikoku',
-        name: '四国',
-        prefectures: ['tokushima', 'kagawa', 'ehime', 'kochi'],
     },
     {
         id: 'kyushu',

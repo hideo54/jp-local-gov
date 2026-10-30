@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     compareShuDistrictIds,
     compareShuDistrictOrHireiBlockIds,
+    compareShuDistrictOrHireiBlockIdsAt,
     fromShuHireiBlockIdWithPrefix,
     getShuDistrictCounts,
     getShuHireiBlockForPrefecture,
@@ -22,6 +23,17 @@ describe('isShuHireiBlockId', () => {
     it('returns false for unknown id', () => {
         expect(isShuHireiBlockId('unknown')).toBe(false);
     });
+    it('depends on the given date', () => {
+        expect(isShuHireiBlockId('chugoku', '2026-02-08')).toBe(true);
+        expect(isShuHireiBlockId('chugoku')).toBe(false);
+        expect(isShuHireiBlockId('chugokushikoku', '2026-02-08')).toBe(false);
+        expect(isShuHireiBlockId('chugokushikoku')).toBe(true);
+    });
+    it('throws for a date predating the hirei block system', () => {
+        expect(() => isShuHireiBlockId('kinki', '1990-01-01')).toThrow(
+            'Date predates the current electoral system: 1990-01-01',
+        );
+    });
 });
 
 describe('getShuDistrictCounts', () => {
@@ -30,6 +42,10 @@ describe('getShuDistrictCounts', () => {
         expect(getShuDistrictCounts('2021-10-31').tokyo).toStrictEqual(25);
         // 第50回 (2024-10-27) の区割り
         expect(getShuDistrictCounts('2024-10-27').tokyo).toStrictEqual(30);
+    });
+    it('follows the enforcement date, not the election date', () => {
+        expect(getShuDistrictCounts('2022-12-27').tokyo).toStrictEqual(25);
+        expect(getShuDistrictCounts('2022-12-28').tokyo).toStrictEqual(30);
     });
     it('throws for a date predating the electoral system', () => {
         expect(() => getShuDistrictCounts('1990-01-01')).toThrow(
@@ -49,6 +65,15 @@ describe('getShuHireiBlockSeatCounts', () => {
             19,
         );
     });
+    it('follows the enforcement date, not the election date', () => {
+        expect(getShuHireiBlockSeatCounts('2027-12-30')).toMatchObject({
+            chugoku: 10,
+            shikoku: 6,
+        });
+        expect(getShuHireiBlockSeatCounts('2027-12-31')).toMatchObject({
+            chugokushikoku: 13,
+        });
+    });
     it('throws for a date predating the electoral system', () => {
         expect(() => getShuHireiBlockSeatCounts('1990-01-01')).toThrow(
             'Date predates the current electoral system: 1990-01-01',
@@ -59,6 +84,14 @@ describe('getShuHireiBlockSeatCounts', () => {
 describe('getShuHireiBlockName', () => {
     it('returns name for valid id', () => {
         expect(getShuHireiBlockName('kinki')).toStrictEqual('近畿');
+    });
+    it('returns name for a block of the given date', () => {
+        expect(getShuHireiBlockName('chugoku', '2026-02-08')).toStrictEqual(
+            '中国',
+        );
+        expect(getShuHireiBlockName('chugokushikoku')).toStrictEqual(
+            '中国四国',
+        );
     });
     it('throws for unknown id', () => {
         expect(() => getShuHireiBlockName('unknown')).toThrow(
@@ -71,6 +104,12 @@ describe('getShuHireiBlockId', () => {
     it('returns id for valid name', () => {
         expect(getShuHireiBlockId('近畿')).toStrictEqual('kinki');
     });
+    it('returns id for a block of the given date', () => {
+        expect(getShuHireiBlockId('四国', '2026-02-08')).toStrictEqual(
+            'shikoku',
+        );
+        expect(getShuHireiBlockId('中国四国')).toStrictEqual('chugokushikoku');
+    });
     it('throws for unknown name', () => {
         expect(() => getShuHireiBlockId('不明')).toThrow(
             'Item not found: 不明',
@@ -81,6 +120,14 @@ describe('getShuHireiBlockId', () => {
 describe('getShuHireiBlockPrefectures', () => {
     it('returns prefectures for valid id', () => {
         expect(getShuHireiBlockPrefectures('kinki')).toContain('osaka');
+    });
+    it('returns prefectures for a block of the given date', () => {
+        expect(
+            getShuHireiBlockPrefectures('shikoku', '2026-02-08'),
+        ).not.toContain('okayama');
+        expect(getShuHireiBlockPrefectures('chugokushikoku')).toEqual(
+            expect.arrayContaining(['okayama', 'ehime']),
+        );
     });
     it('throws for unknown id', () => {
         expect(() => getShuHireiBlockPrefectures('unknown')).toThrow(
@@ -95,6 +142,14 @@ describe('getShuHireiBlockForPrefecture', () => {
             id: 'kinki',
             name: '近畿',
         });
+    });
+    it('returns block of the given date', () => {
+        expect(
+            getShuHireiBlockForPrefecture('ehime', '2026-02-08'),
+        ).toMatchObject({ id: 'shikoku', name: '四国' });
+        expect(
+            getShuHireiBlockForPrefecture('ehime', '2027-12-31'),
+        ).toMatchObject({ id: 'chugokushikoku', name: '中国四国' });
     });
     it('throws for unknown prefecture', () => {
         expect(() => getShuHireiBlockForPrefecture('unknown')).toThrow(
@@ -160,6 +215,12 @@ describe('isShuHireiBlockIdWithPrefix', () => {
     it('returns false for an unknown block', () => {
         expect(isShuHireiBlockIdWithPrefix('hirei-unknown')).toBe(false);
     });
+    it('depends on the given date', () => {
+        expect(isShuHireiBlockIdWithPrefix('hirei-shikoku', '2026-02-08')).toBe(
+            true,
+        );
+        expect(isShuHireiBlockIdWithPrefix('hirei-shikoku')).toBe(false);
+    });
 });
 
 describe('toShuHireiBlockIdWithPrefix', () => {
@@ -179,6 +240,14 @@ describe('fromShuHireiBlockIdWithPrefix', () => {
     it('throws for an unprefixed id', () => {
         expect(() => fromShuHireiBlockIdWithPrefix('kinki')).toThrow(
             'Invalid prefixed shu hirei block id: kinki',
+        );
+    });
+    it('depends on the given date', () => {
+        expect(
+            fromShuHireiBlockIdWithPrefix('hirei-shikoku', '2026-02-08'),
+        ).toStrictEqual('shikoku');
+        expect(() => fromShuHireiBlockIdWithPrefix('hirei-shikoku')).toThrow(
+            'Invalid prefixed shu hirei block id: hirei-shikoku',
         );
     });
 });
@@ -220,5 +289,22 @@ describe('compareShuDistrictOrHireiBlockIds', () => {
         expect(() =>
             compareShuDistrictOrHireiBlockIds('hirei-kinki', 'hirei-unknown'),
         ).toThrow('Invalid shu district or hirei block id: hirei-unknown');
+    });
+});
+
+describe('compareShuDistrictOrHireiBlockIdsAt', () => {
+    it('sorts hirei blocks of the given date', () => {
+        const unsorted = ['hirei-kyushu', 'hirei-shikoku', 'hirei-chugoku'];
+        expect(
+            unsorted.sort(compareShuDistrictOrHireiBlockIdsAt('2026-02-08')),
+        ).toStrictEqual(['hirei-chugoku', 'hirei-shikoku', 'hirei-kyushu']);
+    });
+    it('throws for a block not existing at the given date', () => {
+        expect(() =>
+            compareShuDistrictOrHireiBlockIdsAt('2027-12-31')(
+                'hirei-kinki',
+                'hirei-shikoku',
+            ),
+        ).toThrow('Invalid shu district or hirei block id: hirei-shikoku');
     });
 });

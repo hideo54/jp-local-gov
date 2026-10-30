@@ -35,6 +35,10 @@ getShuHireiBlockId('近畿') // 'kinki'
 getShuHireiBlockPrefectures('kinki') // ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama']
 getShuHireiBlockForPrefecture('osaka') // { id: 'kinki', name: '近畿', prefectures: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama'] }
 
+// 比例ブロックの区割りも改正されることがあるため、date 引数を渡すとその時点の区割りで結果を返す (省略時は最新の区割り)
+getShuHireiBlockForPrefecture('ehime', '2026-01-01').id // 'shikoku'
+getShuHireiBlockForPrefecture('ehime', '2027-12-31').id // 'chugokushikoku'
+
 getShuDistrictCounts('2026-01-01').tokyo // 30
 getShuHireiBlockSeatCounts('2026-01-01').tokyo // 19
 ```
@@ -61,14 +65,21 @@ isShuHireiBlockIdWithPrefix('kinki')         // false
 // (全小選挙区を都道府県順に並べ、その後ろに比例ブロックを公職選挙法 別表2 の順で並べる)
 ['hirei-kinki', 'tokyo-2', 'hirei-hokkaido', 'hokkaido-1'].sort(compareShuDistrictOrHireiBlockIds)
 // ['hokkaido-1', 'tokyo-2', 'hirei-hokkaido', 'hirei-kinki']
+
+// 特定の日付時点の区割りで並べる場合は compareShuDistrictOrHireiBlockIdsAt を使用
+['hirei-shikoku', 'hirei-chugoku'].sort(compareShuDistrictOrHireiBlockIdsAt('2026-01-01'))
+// ['hirei-chugoku', 'hirei-shikoku']
 ```
 
 * `shuElections`: 現制度 (小選挙区比例代表並立制) で行われてきた衆議院議員総選挙の一覧
-* `shuHireiBlocks`: 比例ブロックの一覧
+* `shuHireiBlocks1994 / 2027`: YYYY年に施行された改正公職選挙法による比例ブロックの一覧
+* `shuHireiBlockIds1994 / 2027`: 同、比例ブロックの ID 一覧
 * `shuDistrictCounts1994 / 2002 / 2013 / 2017 / 2022`: YYYY年に施行された改正公職選挙法による都道府県ごとの小選挙区の数
-* `shuHireiBlockSeatCounts1994 / 2000 / 2002 / 2017 / 2022`: YYYY年に施行された改正公職選挙法による比例ブロックごとの定数
+* `shuHireiBlockSeatCounts1994 / 2000 / 2002 / 2017 / 2022 / 2027`: YYYY年に施行された改正公職選挙法による比例ブロックごとの定数
 * 型 `ShuDistrictId`: 当ライブラリが定めた小選挙区の ID (`` `${都道府県 ID}-${区の番号}` ``、例: `'tokyo-1'`)
-* 型 `ShuHireiBlockId`: 当ライブラリが定めた比例ブロックの ID (`'hokkaido'`, `'tohoku'`, `'kitakanto'`, `'minamikanto'`, `'tokyo'`, `'hokurikushinetsu'`, `'tokai'`, `'kinki'`, `'chugoku'`, `'shikoku'`, `'kyushu'`)
+* 型 `ShuHireiBlockId1994`: 当ライブラリが定めた、1994年施行の区割りによる比例ブロックの ID (`'hokkaido'`, `'tohoku'`, `'kitakanto'`, `'minamikanto'`, `'tokyo'`, `'hokurikushinetsu'`, `'tokai'`, `'kinki'`, `'chugoku'`, `'shikoku'`, `'kyushu'`)
+* 型 `ShuHireiBlockId2027`: 同、2027年施行の区割りによる比例ブロックの ID (`'chugoku'` と `'shikoku'` が `'chugokushikoku'` に統合)
+* 型 `ShuHireiBlockId`: `ShuHireiBlockId1994 | ShuHireiBlockId2027`
 * 型 `ShuHireiBlockIdWithPrefix`: 比例ブロック ID に `hirei-` を付けた形式 (例: `'hirei-kinki'`)
 * 型 `ShuDistrictOrHireiBlockId`: `ShuDistrictId | ShuHireiBlockIdWithPrefix` (例: `'tokyo-1'`, `'hirei-kinki'`)
 
