@@ -20,4 +20,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm test
-      - run: pnpm publish --access public --no-git-checks
+      - name: Publish
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tag=latest
+          if [[ "$version" == *-* ]]; then
+            prerelease="${version#*-}"
+            tag="${prerelease%%.*}"
+          fi
+          pnpm publish --access public --no-git-checks --tag "$tag"
